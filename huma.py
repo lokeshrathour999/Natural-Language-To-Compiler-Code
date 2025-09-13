@@ -1,13 +1,22 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 import re
 import io
 import contextlib
 import ast
-
 from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app)
+
+# Root route for serving index.html
+@app.route('/')
+def serve_index():
+    return send_from_directory('.', 'index.html')
+
+# Static files route
+@app.route('/<path:path>')
+def serve_static(path):
+    return send_from_directory('.', path)
 
 def format_ast(node, indent=""):
     lines = []
@@ -80,8 +89,6 @@ def code_to_ast(code: str) -> str:
     
 def parsing(command: str) -> str:
     command = command.lower().strip()
-
-    
 
     # Print statement
     if "print" in command:
